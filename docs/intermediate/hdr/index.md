@@ -16,7 +16,7 @@
 
 **译者注：**
 
-wgpu v30 已经可以通过 `SurfaceConfiguration::color_space` 为展示平面显式选择色彩空间，并通过 `SurfaceCapabilities::format_capabilities` 查询当前设备支持的纹理格式与色彩空间组合。是否支持广色域或 HDR 仍取决于操作系统、图形后端、驱动和显示设备。
+从 wgpu v30 起，可以通过 `SurfaceConfiguration::color_space` 为展示平面显式选择色彩空间，并通过 `SurfaceCapabilities::format_capabilities` 查询当前设备支持的纹理格式与色彩空间组合。是否支持广色域或 HDR 仍取决于操作系统、图形后端、驱动和显示设备。
 
 本章演示的是更通用的做法：先把场景渲染到 `Rgba16Float` HDR 中间纹理，再通过色调映射输出到普通展示平面。示例保持 `SurfaceColorSpace::Auto`，因此不要求显示器支持 HDR；如果要直接输出 HDR，应从展示平面报告的能力中选择受支持的格式和色彩空间组合，而不是只设置 `Rgba16Float`。
 
@@ -426,6 +426,7 @@ impl CubeTexture {
             dimension: wgpu::TextureDimension::D2,
             format,
             usage,
+            texture_binding_view_dimension: Some(wgpu::TextureViewDimension::Cube),
             view_formats: &[],
         });
 
@@ -480,6 +481,7 @@ let (device, queue) = adapter
             required_features: wgpu::Features::all_webgpu_mask(),
             required_limits: wgpu::Limits::downlevel_defaults(),
             experimental_features: wgpu::ExperimentalFeatures::disabled(),
+            default_queue: Default::default(),
             memory_hints: wgpu::MemoryHints::Performance,
             trace: wgpu::Trace::Off,
     }
@@ -495,7 +497,7 @@ let (device, queue) = adapter
 因此，我们将从 `Cargo.toml` 中删除 WebGL 功能，就是下边这一行：
 
 ```toml
-wgpu = { version = "30", features = ["webgl"]}
+wgpu = { version = "31", features = ["webgl"]}
 ```
 
 </div>

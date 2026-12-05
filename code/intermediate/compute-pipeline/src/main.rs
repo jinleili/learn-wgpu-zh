@@ -64,6 +64,7 @@ impl WgpuAppAction for WgpuApp {
                 dimension: wgpu::TextureDimension::D2,
                 format: SWAP_FORMAT,
                 usage,
+                texture_binding_view_dimension: None,
                 view_formats: &[],
             });
             tex.create_view(&wgpu::TextureViewDescriptor::default())

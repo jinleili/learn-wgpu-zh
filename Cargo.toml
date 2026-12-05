@@ -20,7 +20,7 @@ version = "0.25"
 default-features = false
 
 [workspace.dependencies]
-app-surface = "1.13.0"
+app-surface = "1.15.0"
 # app-surface = { path = "../wgpu-in-app/app-surface" }
 bytemuck = { version = "1.22", features = [
     "extern_crate_alloc",
@@ -36,7 +36,7 @@ parking_lot = "0.12"
 rayon = "1.8"
 tobj = "3.2"
 winit = "0.30"
-wgpu = { version = "30" }
+wgpu = { version = "31" }
 utils = { path = "code/utils" }
 
 # wasm32 dependencies
@@ -45,7 +45,7 @@ console_log = "1.0"
 fern = "0.7"
 reqwest = { version = "0.11" }
 js-sys = { version = "0.3", default-features = false }
-wasm-bindgen = "=0.2.123"
+wasm-bindgen = "=0.2.130"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", default-features = false }
 
@@ -57,8 +57,8 @@ glob = "0.3"
 [profile.wasm-release]
 inherits = "release"
 debug = 0
-# strip 设置为 true 或 "debuginfo" 对 wasm 大小没有 > 0.1 MB 的影响
-strip = true
+# 保留 target_features，让 wasm-bindgen 能识别模块使用的 Wasm 特性。
+strip = "debuginfo"
 lto = "fat"
 # lto = true # VERY slightly smaller wasm
 # opt-level = 's' # 10-30% smaller wasm compared to `opt-level = 3`

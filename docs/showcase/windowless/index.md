@@ -42,6 +42,7 @@ let texture_desc = wgpu::TextureDescriptor {
     usage: wgpu::TextureUsages::COPY_SRC
         | wgpu::TextureUsages::RENDER_ATTACHMENT,
     label: None,
+    texture_binding_view_dimension: None,
     view_formats: &[],
 };
 let texture = device.create_texture(&texture_desc);
@@ -216,7 +217,7 @@ queue.submit(Some(encoder.finish()));
 
 ## 从缓冲区中读取数据
 
-为了从**缓冲区**中读取数据，首先需要对它进行**映射**（Map）。在 wgpu v30 中，执行 `get_mapped_range()` 会返回一个结果；读取成功后就可以得到一个**缓冲区视图** （`BufferView`）实例，它实质上就是一个 `&[u8]` 类型数据的容器：
+为了从**缓冲区**中读取数据，首先需要对它进行**映射**（Map）。在 wgpu v31 中，执行 `get_mapped_range()` 会返回一个结果；读取成功后就可以得到一个**缓冲区视图** （`BufferView`）实例，它实质上就是一个 `&[u8]` 类型数据的容器：
 
 ```rust
 // 需要对映射变量设置范围，以便我们能够解除缓冲区的映射

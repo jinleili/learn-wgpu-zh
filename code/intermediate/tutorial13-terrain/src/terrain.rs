@@ -450,6 +450,7 @@ impl TerrainHackPipeline {
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::R32Uint,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            texture_binding_view_dimension: None,
             view_formats: &[],
         })
     }

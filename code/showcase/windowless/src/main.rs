@@ -27,6 +27,7 @@ async fn run() {
         format: wgpu::TextureFormat::Rgba8UnormSrgb,
         usage: wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::RENDER_ATTACHMENT,
         label: None,
+        texture_binding_view_dimension: None,
         view_formats: &[],
     };
     let texture = device.create_texture(&texture_desc);

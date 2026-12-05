@@ -30,6 +30,7 @@ impl Texture {
             dimension: wgpu::TextureDimension::D2,
             format: Self::DEPTH_FORMAT,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            texture_binding_view_dimension: None,
             view_formats: &[Self::DEPTH_FORMAT],
         };
         let texture = device.create_texture(&desc);
@@ -159,6 +160,7 @@ impl Texture {
             dimension,
             format,
             usage,
+            texture_binding_view_dimension: None,
             view_formats: &[],
         });
 
@@ -213,6 +215,7 @@ impl CubeTexture {
             dimension: wgpu::TextureDimension::D2,
             format,
             usage,
+            texture_binding_view_dimension: Some(wgpu::TextureViewDimension::Cube),
             view_formats: &[],
         });
 

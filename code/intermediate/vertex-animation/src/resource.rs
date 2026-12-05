@@ -21,6 +21,7 @@ pub fn load_a_texture(app: &app_surface::AppSurface, img_data: &[u8]) -> AnyText
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
+        texture_binding_view_dimension: None,
         view_formats: &[format.remove_srgb_suffix()],
     });
     app.queue.write_texture(

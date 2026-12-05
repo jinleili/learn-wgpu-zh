@@ -12,7 +12,7 @@ env_logger = "0.11"
 log = "0.4"
 parking_lot = "0.12"
 winit = "0.30"
-wgpu = "30"
+wgpu = "31"
 # 若是单独运行本章demo，需要再添加以下依赖
 # pollster = "0.4.0"  # 用于阻塞运行异步代码
 ```
@@ -158,7 +158,7 @@ Web Assembly 即 WASM，是大多数现代浏览器支持的二进制格式，�
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 console_error_panic_hook = "0.1.7"
 console_log = "1.0"
-wasm-bindgen = "=0.2.123"
+wasm-bindgen = "=0.2.130"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = [
     "Document",
@@ -304,7 +304,7 @@ webgl = ["wgpu/webgl"]
 3. 安装 [`wasm-bindgen`](https://rustwasm.github.io/wasm-bindgen) 并运行：
 
 ```shell
-cargo install -f wasm-bindgen-cli --version 0.2.123
+cargo install -f wasm-bindgen-cli --version 0.2.130
 wasm-bindgen --no-typescript --out-dir {你的输出目录，例如 ./tutorial1_window_output} --web {wasm 所在的目录，例如 .\target\wasm32-unknown-unknown\release\tutorial1_window.wasm}
 ```
 

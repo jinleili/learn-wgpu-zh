@@ -64,6 +64,7 @@ pub async fn from_path(
         format,
         usage: usage | wgpu::TextureUsages::COPY_DST,
         label: None,
+        texture_binding_view_dimension: None,
         view_formats: &[format.remove_srgb_suffix()],
     });
     let texture_view = texture.create_view(&wgpu::TextureViewDescriptor {
@@ -150,6 +151,7 @@ pub fn empty(
         format,
         usage,
         label,
+        texture_binding_view_dimension: None,
         view_formats: &[format.add_srgb_suffix(), format.remove_srgb_suffix()],
     });
     let mut view_label: String = String::from("view");

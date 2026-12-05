@@ -64,6 +64,8 @@ let diffuse_texture = device.create_texture(
         // COPY_DST 表示我们能将数据复制到这个纹理上。
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         label: Some("diffuse_texture"),
+        // WebGL 需要确定绑定视图的维度。这里用 None，wgpu 会从单层二维纹理推断出 D2。
+        texture_binding_view_dimension: None,
         view_formats: &[],
     }
 );
@@ -434,7 +436,7 @@ glam = "0.32"
 winit = "0.30"
 env_logger = "0.11"
 log = "0.4"
-wgpu = "30"
+wgpu = "31"
 bytemuck = { version = "1.22", features = [ "extern_crate_alloc", "min_const_generics" ] }
 anyhow = "1.0" # NEW!
 ```
@@ -485,6 +487,7 @@ impl Texture {
                 dimension: wgpu::TextureDimension::D2,
                 format: wgpu::TextureFormat::Rgba8UnormSrgb,
                 usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                texture_binding_view_dimension: None,
                 view_formats: &[],
             }
         );

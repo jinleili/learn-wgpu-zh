@@ -279,6 +279,7 @@ fn create_depth_tex(app: &AppSurface) -> wgpu::TextureView {
         format: wgpu::TextureFormat::Depth32Float,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
         label: None,
+        texture_binding_view_dimension: None,
         view_formats: &[],
     });
     depth_texture.create_view(&wgpu::TextureViewDescriptor::default())

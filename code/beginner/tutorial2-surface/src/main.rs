@@ -93,6 +93,7 @@ impl WgpuApp {
                     wgpu::Limits::default()
                 },
                 experimental_features: wgpu::ExperimentalFeatures::disabled(),
+                default_queue: Default::default(),
                 memory_hints: wgpu::MemoryHints::Performance,
                 trace: wgpu::Trace::Off,
             })

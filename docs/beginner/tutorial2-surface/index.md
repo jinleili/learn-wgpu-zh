@@ -161,6 +161,7 @@ let (device, queue) = adapter.request_device(
         },
         experimental_features: wgpu::ExperimentalFeatures::disabled(),
         label: None,
+        default_queue: Default::default(),
         memory_hints: wgpu::MemoryHints::Performance,
         // 追踪 API 调用路径
         trace: wgpu::Trace::Off,
@@ -316,7 +317,7 @@ WASM 环境中不能在异步函数里使用 `block_on`。`Future`（异步函�
 winit = "0.30"
 env_logger = "0.11"
 log = "0.4"
-wgpu = "30"
+wgpu = "31"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # 需要避免在 wasm 中添加 pollster 依赖，否则会导致 wasm 加载时报错：
@@ -327,7 +328,7 @@ pollster = "0.3"
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 console_error_panic_hook = "0.1.7"
 console_log = "1.0"
-wasm-bindgen = "=0.2.123"
+wasm-bindgen = "=0.2.130"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = [
     "Document",
@@ -438,7 +439,7 @@ fn render(&mut self) -> Result<(), wgpu::SurfaceStatus> {
     let output = utils::get_current_surface_texture(&self.surface)?;
 ```
 
-在 wgpu v30 中，`Surface::get_current_texture()` 返回的是 `CurrentSurfaceTexture` 枚举。为了保持示例代码简洁，这里使用 `utils::get_current_surface_texture()` 帮我们把它转换成 `Result<SurfaceTexture, SurfaceStatus>`。我们将它存储在 `output` 变量中以便后续使用。
+在 wgpu v31 中，`Surface::get_current_texture()` 返回的是 `CurrentSurfaceTexture` 枚举。为了保持示例代码简洁，这里使用 `utils::get_current_surface_texture()` 帮我们把它转换成 `Result<SurfaceTexture, SurfaceStatus>`。我们将它存储在 `output` 变量中以便后续使用。
 
 ```rust
 let view = output.texture.create_view(&wgpu::TextureViewDescriptor::default());

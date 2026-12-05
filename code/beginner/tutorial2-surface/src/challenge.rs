@@ -100,6 +100,7 @@ impl WgpuApp {
                     wgpu::Limits::default()
                 },
                 experimental_features: wgpu::ExperimentalFeatures::disabled(),
+                default_queue: Default::default(),
                 memory_hints: wgpu::MemoryHints::Performance,
                 // 追踪 API 调用路径
                 trace: wgpu::Trace::Off,
