@@ -178,12 +178,12 @@ impl ParticleGen {
         // 需要对映射变量设置范围，以便能够解除缓冲区的内存映射
         let buffer_slice = self.staging_buf.slice(..);
 
-        // 注意：必须在 await future 之前先创建映射，然后再调用 device.poll()。
-        // 否则，应用程序将停止响应。
         let (tx, rx) = flume::bounded(1);
         buffer_slice.map_async(wgpu::MapMode::Read, move |result| {
             tx.send(result).unwrap();
         });
+        // 原生端通过 poll 驱动映射回调；WebGPU 在浏览器事件循环中完成映射。
+        #[cfg(not(target_arch = "wasm32"))]
         app.device
             .poll(wgpu::PollType::wait_indefinitely())
             .unwrap();
