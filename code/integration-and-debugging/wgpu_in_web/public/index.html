@@ -43,99 +43,17 @@
     </div>
 
     <script type="module">
-      import init, {
-        create_wgpu_app,
-        enter_frame,
-        resize_app,
-        on_mouse_move,
-      } from "./wgpu_in_web.js";
+      import * as wasm from "./wgpu_in_web.js";
+      import { startWebApp } from "./web_app.mjs";
 
-      let appHandle = 0;
-      let contentWidth = 0;
-      let contentHeight = 0;
-
-      const canvas = document.getElementById("wgpu-canvas");
-      const container = document.getElementById("app-container");
-
-      async function launchMainApp() {
-        await init();
-
-        // 开始观察画布大小变化
-        resizeObserver.observe(canvas);
-
-        appHandle = await create_wgpu_app("wgpu-canvas", 1);
-        if (contentWidth !== 0 && contentHeight !== 0) {
-          resizeApp(contentWidth, contentHeight);
-        }
-
-        // 开始动画
-        requestAnimationFrame(enterFrame);
-
-        // 添加鼠标事件监听
-        document.body.addEventListener("mousemove", updatePosition);
-        // 添加触摸事件监听
-        document.body.addEventListener("touchmove", updatePosition);
-        // 防止触摸时出现默认的滚动行为
-        document.body.addEventListener("touchmove", (e) => e.preventDefault(), {
-          passive: false,
-        });
-      }
-      launchMainApp();
-
-      // 设置 ResizeObserver
-      const resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.target === canvas) {
-            const width = entry.contentRect.width * window.devicePixelRatio;
-            const height = entry.contentRect.height * window.devicePixelRatio;
-            if (appHandle !== 0) {
-              resizeApp(width, height);
-            } else {
-              contentWidth = width;
-              contentHeight = height;
-            }
-          }
-        }
+      const lifetime = new AbortController();
+      window.addEventListener("pagehide", (event) => {
+        // 页面进入往返缓存时，返回后会继续使用当前实例。
+        if (!event.persisted) lifetime.abort();
       });
 
-      function resizeApp(contentWidth, contentHeight) {
-        if (devicePixelRatio !== 1) {
-          canvas.width = contentWidth;
-          canvas.height = contentHeight;
-        }
-        resize_app(appHandle, contentWidth, contentHeight);
-      }
-
-      function updatePosition(event) {
-        if (!appHandle) return;
-
-        const rect = canvas.getBoundingClientRect();
-        let clientX, clientY;
-
-        // 处理触摸事件
-        if (event.touches) {
-          event.preventDefault(); // 防止触摸时页面滚动
-          clientX = event.touches[0].clientX;
-          clientY = event.touches[0].clientY;
-        } else {
-          // 处理鼠标事件
-          clientX = event.clientX;
-          clientY = event.clientY;
-        }
-
-        const x = (clientX - rect.left) * window.devicePixelRatio;
-        const y = (clientY - rect.top) * window.devicePixelRatio;
-        on_mouse_move(appHandle, x, y);
-      }
-
-      function enterFrame(_dt) {
-        // 当 app 准备好时，执行 app 的帧循环
-        if (appHandle === 0) return;
-
-        enter_frame(appHandle);
-
-        requestAnimationFrame(enterFrame);
-      }
+      const canvas = document.getElementById("wgpu-canvas");
+      await startWebApp(canvas, wasm, lifetime.signal);
     </script>
   </body>
 </html>

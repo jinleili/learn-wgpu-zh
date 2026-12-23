@@ -1,49 +1,44 @@
+#![forbid(unsafe_code)]
+
 use crate::wgpu_app::WgpuApp;
 use app_surface::AppSurface;
 use glam::{uvec2, vec2};
+use std::sync::Once;
 use utils::init_logger;
 use wasm_bindgen::prelude::*;
 
-// 创建 wgpu app 实例
+/// 由 wasm-bindgen 导出为 JS 对象，应用实例的所有权留在 Rust 侧。
 #[wasm_bindgen]
-pub async fn create_wgpu_app(canvas_id: &str, handle: u32) -> u64 {
-    init_logger();
+pub struct WebApp {
+    inner: WgpuApp,
+}
 
-    let app_surface = AppSurface::from_canvas(canvas_id, handle).await;
-    let app = WgpuApp::new(app_surface).await;
+/// canvas_handle 只用于标识画布。
+#[wasm_bindgen]
+pub async fn create_wgpu_app(canvas_id: &str, canvas_handle: u32) -> WebApp {
+    // 在文档站反复进入示例时，同一个 Wasm 模块只注册一次全局日志。
+    static LOGGER: Once = Once::new();
+    LOGGER.call_once(init_logger);
+
+    let surface = AppSurface::from_canvas(canvas_id, canvas_handle).await;
+    let inner = WgpuApp::new(surface).await;
 
     log::info!("wgpu app 创建成功");
-
-    // 包装成无生命周期的指针
-    Box::into_raw(Box::new(app)) as u64
+    WebApp { inner }
 }
 
-/// 帧绘制
 #[wasm_bindgen]
-pub fn enter_frame(ptr: u64) {
-    // 获取到指针指代的 Rust 对象的可变借用
-    let app = unsafe { &mut *(ptr as *mut WgpuApp) };
-    let _ = app.render();
-}
+impl WebApp {
+    pub fn enter_frame(&mut self) {
+        let _ = self.inner.render();
+    }
 
-/// canvas size 改变
-#[wasm_bindgen]
-pub fn resize_app(ptr: u64, width: u32, height: u32) {
-    log::info!("resize_app: {}, {}", width, height);
+    pub fn resize_app(&mut self, width: u32, height: u32) {
+        log::info!("resize_app: {}, {}", width, height);
+        self.inner.set_window_resized(uvec2(width, height));
+    }
 
-    let app = unsafe { &mut *(ptr as *mut WgpuApp) };
-    app.set_window_resized(uvec2(width, height));
-}
-
-/// 鼠标移动
-#[wasm_bindgen]
-pub fn on_mouse_move(ptr: u64, x: f32, y: f32) {
-    let app = unsafe { &mut *(ptr as *mut WgpuApp) };
-    app.cursor_moved(vec2(x, y));
-}
-
-/// 销毁 WgpuApp 实例
-#[wasm_bindgen]
-pub fn drop_wgpu_app(ptr: u64) {
-    let _obj: Box<WgpuApp> = unsafe { Box::from_raw(ptr as *mut _) };
+    pub fn on_mouse_move(&mut self, x: f32, y: f32) {
+        self.inner.cursor_moved(vec2(x, y));
+    }
 }
