@@ -1,50 +1,55 @@
 /**
- * @param {string} canvas_id
- * @param {number} handle
- * @returns {Promise<bigint>}
+ * 由 wasm-bindgen 导出为 JS 对象，应用实例的所有权留在 Rust 侧。
  */
-export function create_wgpu_app(canvas_id, handle) {
-    const val2 = +handle;
+export class WebApp {
+    static __wrap(ptr) {
+        const obj = Object.create(WebApp.prototype);
+        obj.__wbg_ptr = ptr;
+        WebAppFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        WebAppFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_webapp_free(ptr, 0);
+    }
+    enter_frame() {
+        wasm.webapp_enter_frame(this.__wbg_ptr);
+    }
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
+    on_mouse_move(x, y) {
+        wasm.webapp_on_mouse_move(this.__wbg_ptr, x, y);
+    }
+    /**
+     * @param {number} width
+     * @param {number} height
+     */
+    resize_app(width, height) {
+        wasm.webapp_resize_app(this.__wbg_ptr, width, height);
+    }
+}
+if (Symbol.dispose) WebApp.prototype[Symbol.dispose] = WebApp.prototype.free;
+
+/**
+ * canvas_handle 只用于标识画布。
+ * @param {string} canvas_id
+ * @param {number} canvas_handle
+ * @returns {Promise<WebApp>}
+ */
+export function create_wgpu_app(canvas_id, canvas_handle) {
+    const val2 = +canvas_handle;
     const ptr0 = passStringToWasm0(canvas_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.create_wgpu_app(ptr0, len0, val2);
     return ret;
-}
-
-/**
- * 销毁 WgpuApp 实例
- * @param {bigint} ptr
- */
-export function drop_wgpu_app(ptr) {
-    wasm.drop_wgpu_app(ptr);
-}
-
-/**
- * 帧绘制
- * @param {bigint} ptr
- */
-export function enter_frame(ptr) {
-    wasm.enter_frame(ptr);
-}
-
-/**
- * 鼠标移动
- * @param {bigint} ptr
- * @param {number} x
- * @param {number} y
- */
-export function on_mouse_move(ptr, x, y) {
-    wasm.on_mouse_move(ptr, x, y);
-}
-
-/**
- * canvas size 改变
- * @param {bigint} ptr
- * @param {number} width
- * @param {number} height
- */
-export function resize_app(ptr, width, height) {
-    wasm.resize_app(ptr, width, height);
 }
 function __wbg_get_imports() {
     const import0 = {
@@ -1322,6 +1327,10 @@ function __wbg_get_imports() {
         __wbg_warn_228ff2257384d295: function(arg0) {
             console.warn(arg0);
         },
+        __wbg_webapp_new: function(arg0) {
+            const ret = WebApp.__wrap(arg0);
+            return ret;
+        },
         __wbg_width_000813f5f73b7341: function(arg0) {
             const ret = arg0.width;
             return ret;
@@ -1343,17 +1352,17 @@ function __wbg_get_imports() {
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 70, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_7);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_6);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 70, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_8);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_7);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 70, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_9);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_8);
             return ret;
         },
         __wbindgen_generic_0000000000000005: function(arg0) {
@@ -1369,11 +1378,6 @@ function __wbg_get_imports() {
         __wbindgen_generic_0000000000000007: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
-            return ret;
-        },
-        __wbindgen_generic_0000000000000008: function(arg0) {
-            // Cast intrinsic for `U64 -> Externref`.
-            const ret = BigInt.asUintN(64, arg0);
             return ret;
         },
         __wbindgen_init_externref_table: function() {
@@ -1398,6 +1402,13 @@ function wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c(arg0, arg
     }
 }
 
+function wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_6(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_6(arg0, arg1, arg2);
+    if (ret[1]) {
+        throw takeFromExternrefTable0(ret[0]);
+    }
+}
+
 function wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_7(arg0, arg1, arg2) {
     const ret = wasm.wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_7(arg0, arg1, arg2);
     if (ret[1]) {
@@ -1407,13 +1418,6 @@ function wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_7(arg0, a
 
 function wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_8(arg0, arg1, arg2) {
     const ret = wasm.wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_8(arg0, arg1, arg2);
-    if (ret[1]) {
-        throw takeFromExternrefTable0(ret[0]);
-    }
-}
-
-function wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_9(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h362b001a45c5563c_9(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
@@ -1509,6 +1513,9 @@ const __wbindgen_enum_RequestCredentials = ["omit", "same-origin", "include"];
 
 
 const __wbindgen_enum_RequestMode = ["same-origin", "no-cors", "cors", "navigate"];
+const WebAppFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_webapp_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
